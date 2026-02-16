@@ -94,6 +94,62 @@ export async function postStatus(formData: FormData) {
     }
   }
 
+  // Create urgent notifications for volunteers if fridge is flagged as needs or closed
+  if (status === 'needs' || status === 'closed') {
+    try {
+      // Find all volunteers with upcoming assignments on routes that include this fridge
+      const today = new Date().toISOString().split('T')[0]
+
+      const { data: routeFridges } = await supabase
+        .from('route_fridge')
+        .select('route_id')
+        .eq('fridge_id', fridgeId)
+
+      if (routeFridges && routeFridges.length > 0) {
+        const routeIds = routeFridges.map(rf => rf.route_id)
+
+        const { data: assignments } = await supabase
+          .from('route_assignment')
+          .select('volunteer_id')
+          .in('route_id', routeIds)
+          .eq('status', 'claimed')
+          .gte('date', today)
+
+        if (assignments && assignments.length > 0) {
+          const uniqueVolunteers = [...new Set(
+            assignments
+              .filter(a => a.volunteer_id && a.volunteer_id !== user.id)
+              .map(a => a.volunteer_id!)
+          )]
+
+          // Get fridge name for the notification
+          const { data: fridge } = await supabase
+            .from('fridge')
+            .select('name')
+            .eq('id', fridgeId)
+            .single()
+
+          const fridgeName = fridge?.name || 'A fridge'
+          const urgencyLabel = status === 'needs' ? 'needs supplies' : 'has been marked closed'
+
+          if (uniqueVolunteers.length > 0) {
+            const notifications = uniqueVolunteers.map(volunteerId => ({
+              user_id: volunteerId,
+              type: 'fridge_urgent' as const,
+              title: `${fridgeName} ${urgencyLabel}`,
+              body: note || `${fridgeName} on your route ${urgencyLabel}. Check on it during your next visit.`,
+              meta: { fridgeId },
+            }))
+
+            await supabase.from('notification').insert(notifications)
+          }
+        }
+      }
+    } catch (notifyError) {
+      console.error('Notification error (non-blocking):', notifyError)
+    }
+  }
+
   revalidatePath('/')
   revalidatePath(`/fridge/${fridgeId}`)
   
