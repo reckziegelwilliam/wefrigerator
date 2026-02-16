@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { RouteClaimCard } from '@/components/RouteClaimCard'
+import { HandoffNoteDialog } from '@/components/HandoffNoteDialog'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -38,6 +39,24 @@ async function getRoutes() {
       sort_order: rf.sort_order,
     })),
   })) as RouteWithFridges[]
+}
+
+async function getRouteNoteCounts(routeIds: string[]): Promise<Record<string, number>> {
+  if (routeIds.length === 0) return {}
+  const supabase = await createClient()
+
+  const { data, error } = await supabase
+    .from('route_note')
+    .select('route_id')
+    .in('route_id', routeIds)
+
+  if (error || !data) return {}
+
+  const counts: Record<string, number> = {}
+  for (const row of data) {
+    counts[row.route_id] = (counts[row.route_id] || 0) + 1
+  }
+  return counts
 }
 
 async function getMyAssignments(userId: string): Promise<RouteAssignmentWithDetails[]> {
@@ -103,6 +122,8 @@ export default async function VolunteerRoutesPage() {
 
   const routes = await getRoutes()
   const myAssignments = await getMyAssignments(user.id)
+  const routeIds = routes.map(r => r.id)
+  const noteCounts = await getRouteNoteCounts(routeIds)
 
   return (
     <main className="min-h-screen bg-background">
@@ -137,29 +158,36 @@ export default async function VolunteerRoutesPage() {
                   <p className="text-sm text-muted-foreground">No upcoming assignments</p>
                 ) : (
                   myAssignments.map((assignment: RouteAssignmentWithDetails) => (
-                    <Link
-                      key={assignment.id}
-                      href={`/volunteer/route/${assignment.id}`}
-                      className="block"
-                    >
-                      <div className="p-3 border rounded-lg hover:bg-secondary/50 transition-colors">
-                        <div className="flex items-center justify-between mb-1">
-                          <p className="font-medium text-sm">{assignment.route?.name}</p>
-                          <Badge
-                            variant={
-                              assignment.status === 'completed'
-                                ? 'default'
-                                : 'secondary'
-                            }
-                          >
-                            {assignment.status}
-                          </Badge>
+                    <div key={assignment.id}>
+                      <Link
+                        href={`/volunteer/route/${assignment.id}`}
+                        className="block"
+                      >
+                        <div className="p-3 border rounded-lg hover:bg-secondary/50 transition-colors">
+                          <div className="flex items-center justify-between mb-1">
+                            <p className="font-medium text-sm">{assignment.route?.name}</p>
+                            <Badge
+                              variant={
+                                assignment.status === 'completed'
+                                  ? 'default'
+                                  : 'secondary'
+                              }
+                            >
+                              {assignment.status}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {formatDate(assignment.date, 'PPP')}
+                          </p>
+                          {assignment.status === 'claimed' && (
+                            <HandoffNoteDialog
+                              assignmentId={assignment.id}
+                              existingNote={(assignment as RouteAssignmentWithDetails & { handoff_note?: string | null }).handoff_note}
+                            />
+                          )}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDate(assignment.date, 'PPP')}
-                        </p>
-                      </div>
-                    </Link>
+                      </Link>
+                    </div>
                   ))
                 )}
               </CardContent>
@@ -188,7 +216,7 @@ export default async function VolunteerRoutesPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {routes.map((route) => (
-                  <RouteClaimCard key={route.id} route={route} />
+                  <RouteClaimCard key={route.id} route={route} noteCount={noteCounts[route.id] || 0} />
                 ))}
               </div>
             )}

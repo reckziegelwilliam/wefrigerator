@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import { RouteStepper } from '@/components/RouteStepper'
+import { HandoffBanner } from '@/components/HandoffBanner'
+import { RouteNotes } from '@/components/RouteNotes'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ArrowLeft } from 'lucide-react'
@@ -71,6 +73,29 @@ export default async function RouteAssignmentPage({ params }: RouteAssignmentPag
       return aOrder - bOrder
     })
 
+  // Fetch the most recent previous assignment's handoff note for this route
+  let handoffNote: string | null = null
+  let handoffAuthorName: string | null = null
+  const routeId = (assignment.route as RouteWithFridges)?.id
+
+  if (routeId) {
+    const { data: prevAssignment } = await supabase
+      .from('route_assignment')
+      .select('handoff_note, volunteer:profile!route_assignment_volunteer_id_fkey(display_name)')
+      .eq('route_id', routeId)
+      .neq('id', assignmentId)
+      .not('handoff_note', 'is', null)
+      .order('date', { ascending: false })
+      .limit(1)
+      .single()
+
+    if (prevAssignment?.handoff_note) {
+      handoffNote = prevAssignment.handoff_note
+      const volunteer = prevAssignment.volunteer as unknown as { display_name: string | null } | null
+      handoffAuthorName = volunteer?.display_name || null
+    }
+  }
+
   if (assignment.status === 'completed') {
     return (
       <main className="min-h-screen bg-gray-50">
@@ -91,6 +116,12 @@ export default async function RouteAssignmentPage({ params }: RouteAssignmentPag
               This route was completed on {formatDate(assignment.date, 'PPP')}
             </p>
           </div>
+
+          {routeId && (
+            <div className="mt-6">
+              <RouteNotes routeId={routeId} />
+            </div>
+          )}
         </div>
       </main>
     )
@@ -106,6 +137,10 @@ export default async function RouteAssignmentPage({ params }: RouteAssignmentPag
           </Button>
         </Link>
 
+        {handoffNote && (
+          <HandoffBanner authorName={handoffAuthorName} note={handoffNote} />
+        )}
+
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">
             {(assignment.route as RouteWithFridges)?.name}
@@ -119,6 +154,12 @@ export default async function RouteAssignmentPage({ params }: RouteAssignmentPag
             </p>
           )}
         </div>
+
+        {routeId && (
+          <div className="mb-6">
+            <RouteNotes routeId={routeId} />
+          </div>
+        )}
 
         <RouteStepper assignmentId={assignmentId} fridges={fridges} />
       </div>

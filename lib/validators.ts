@@ -88,6 +88,26 @@ export const RouteCheckSchema = z.object({
   note: z.string().max(500).optional(),
 })
 
+// Route note schema
+export const RouteNoteSchema = z.object({
+  routeId: z.string().uuid(),
+  body: z.string().min(1, 'Note cannot be empty').max(500, 'Note must be 500 characters or less'),
+})
+
+// Handoff note schema
+export const HandoffNoteSchema = z.object({
+  assignmentId: z.string().uuid(),
+  note: z.string().max(500, 'Note must be 500 characters or less'),
+})
+
+// Notification type enum
+export const NotificationType = z.enum([
+  'assignment_reminder',
+  'fridge_urgent',
+  'route_note',
+  'handoff',
+])
+
 // Profile schema
 export const ProfileSchema = z.object({
   user_id: z.string().uuid(),
@@ -120,4 +140,6 @@ export type RouteCheckFormType = z.infer<typeof RouteCheckSchema>
 export type ProfileFormType = z.infer<typeof ProfileSchema>
 export type UpdateProfileFormType = z.infer<typeof UpdateProfileSchema>
 export type PickupWindowFormType = z.infer<typeof PickupWindowSchema>
+export type RouteNoteFormType = z.infer<typeof RouteNoteSchema>
+export type HandoffNoteFormType = z.infer<typeof HandoffNoteSchema>
 

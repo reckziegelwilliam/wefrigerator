@@ -209,6 +209,7 @@ export type Database = {
           date: string
           volunteer_id: string | null
           status: 'claimed' | 'completed' | 'missed'
+          handoff_note: string | null
           created_at: string
         }
       }
@@ -220,6 +221,27 @@ export type Database = {
           arrived_at: string
           condition: string | null
           note: string | null
+        }
+      }
+      route_note: {
+        Row: {
+          id: string
+          route_id: string
+          author_id: string | null
+          body: string
+          created_at: string
+        }
+      }
+      notification: {
+        Row: {
+          id: string
+          user_id: string
+          type: 'assignment_reminder' | 'fridge_urgent' | 'route_note' | 'handoff'
+          title: string
+          body: string | null
+          read: boolean
+          meta: Record<string, unknown> | null
+          created_at: string
         }
       }
     }
@@ -239,6 +261,8 @@ export type Route = Database['public']['Tables']['route']['Row']
 export type RouteFridge = Database['public']['Tables']['route_fridge']['Row']
 export type RouteAssignment = Database['public']['Tables']['route_assignment']['Row']
 export type RouteCheck = Database['public']['Tables']['route_check']['Row']
+export type RouteNote = Database['public']['Tables']['route_note']['Row']
+export type Notification = Database['public']['Tables']['notification']['Row']
 
 // Common union types
 export type StatusType = 'open' | 'stocked' | 'needs' | 'closed'
@@ -266,6 +290,12 @@ export type RouteAssignmentWithDetails = RouteAssignment & {
   route?: RouteWithFridges
   volunteer?: Profile
 }
+
+export type RouteNoteWithAuthor = RouteNote & {
+  author?: Pick<Profile, 'display_name'> | null
+}
+
+export type NotificationType = 'assignment_reminder' | 'fridge_urgent' | 'route_note' | 'handoff'
 
 // Specialized query result types
 export type NeedyFridge = {

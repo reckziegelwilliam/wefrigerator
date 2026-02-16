@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
-import { MapPin, Calendar as CalendarIcon } from 'lucide-react'
+import { MapPin, Calendar as CalendarIcon, MessageSquare } from 'lucide-react'
 import { claimRoute } from '@/app/actions/routes'
 import { toast } from 'sonner'
 import { RouteWithFridges } from '@/lib/types'
@@ -15,9 +15,10 @@ import { format } from 'date-fns'
 
 interface RouteClaimCardProps {
   route: RouteWithFridges
+  noteCount?: number
 }
 
-export function RouteClaimCard({ route }: RouteClaimCardProps) {
+export function RouteClaimCard({ route, noteCount = 0 }: RouteClaimCardProps) {
   const router = useRouter()
   const [selectedDate, setSelectedDate] = useState<Date>()
   const [claiming, setClaiming] = useState(false)
@@ -61,9 +62,17 @@ export function RouteClaimCard({ route }: RouteClaimCardProps) {
               {route.description || 'No description'}
             </CardDescription>
           </div>
-          <Badge variant="secondary">
-            {route.fridges?.length || 0} fridges
-          </Badge>
+          <div className="flex items-center gap-2">
+            {noteCount > 0 && (
+              <Badge variant="outline" className="gap-1">
+                <MessageSquare className="w-3 h-3" />
+                {noteCount}
+              </Badge>
+            )}
+            <Badge variant="secondary">
+              {route.fridges?.length || 0} fridges
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       
