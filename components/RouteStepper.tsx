@@ -48,7 +48,6 @@ export function RouteStepper({ assignmentId, fridges }: RouteStepperProps) {
 
   const currentFridge = fridges[currentStep]
   const isLastStep = currentStep === fridges.length - 1
-  const progress = ((currentStep) / fridges.length) * 100
   const completedProgress = (Object.keys(completedSteps).length / fridges.length) * 100
 
   const submitCheck = async (condition: string, note?: string) => {
