@@ -10,12 +10,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  eslint: {
-    // Allow production builds to complete even with ESLint warnings
-    ignoreDuringBuilds: false,
-  },
   typescript: {
-    // Already verified with type-check, allow build to proceed
     ignoreBuildErrors: false,
   },
 };
