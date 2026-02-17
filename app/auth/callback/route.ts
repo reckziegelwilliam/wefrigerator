@@ -26,11 +26,17 @@ export async function GET(request: Request) {
 
       // Create profile if it doesn't exist
       if (!existingProfile) {
+        // Use Discord username if available, otherwise fall back to email prefix
+        const discordName = user.user_metadata?.full_name
+          || user.user_metadata?.custom_claims?.global_name
+          || user.user_metadata?.name
+        const displayName = discordName || user.email?.split('@')[0] || 'User'
+
         await supabase
           .from('profile')
           .insert({
             user_id: user.id,
-            display_name: user.email?.split('@')[0] || 'User',
+            display_name: displayName,
             role: 'contributor',
           })
       }
