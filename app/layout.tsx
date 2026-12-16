@@ -62,6 +62,7 @@ export default function RootLayout({
         <GlobalHeader />
         {children}
         <Toaster />
+        <script defer src="/eor.js" />
       </body>
     </html>
   );
