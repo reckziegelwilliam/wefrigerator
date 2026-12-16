@@ -1,7 +1,7 @@
 // Generated with the eOR website kit. Only enable after testing the same-origin receiver.
 (() => {
   "use strict"
-  const config = {"enabled":false,"site":"fridges","topic":"wefrigerator","hosts":["wefrigerator.com","www.wefrigerator.com","wefrigerator.vercel.app"],"signals":[],"channels":{"x":"social","linkedin":"social","youtube":"video","shorts":"video","reels":"video","substack":"newsletter","github":"referral","website":"owned","portfolio":"owned","docs":"owned","bluesky":"social"},"homeOnly":true}
+  const config = {"enabled":true,"site":"fridges","topic":"wefrigerator","hosts":["wefrigerator.com","www.wefrigerator.com","wefrigerator.vercel.app"],"signals":[],"channels":{"x":"social","linkedin":"social","youtube":"video","shorts":"video","reels":"video","substack":"newsletter","github":"referral","website":"owned","portfolio":"owned","docs":"owned","bluesky":"social"},"homeOnly":true}
   if (!config || !config.enabled || location.protocol !== "https:" ||
       !config.hosts.includes(location.hostname) || window.top !== window.self) return
   const name = "eor-choice-v1-" + config.site
@@ -79,7 +79,7 @@
     const choice = document.createElement("button")
     choice.type = "button"
     const render = () => {
-      message.textContent = "Optional analytics count visits, campaign links and completed actions on this site. Allowing them stores a random browser ID on this device for up to seven days. You can stop at any time."
+      message.textContent = "Optional analytics count visits, campaign links and completed actions on this site. Allowing them stores a random browser ID on this device for up to seven days. Event records are kept for up to 35 days before deletion. Aggregate counts remain. Stop here at any time."
       choice.textContent = get() ? "Stop and remove browser ID" : "Allow for seven days"
     }
     choice.onclick = () => {
